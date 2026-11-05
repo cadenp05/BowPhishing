@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 6
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MAT_WATER
+  m_Shader: {fileID: -6465566751694194690, guid: 801db0440f0e8c64ba39002862d6287a, type: 3}
+  m_ShaderKeywords: 
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - Texture2D_4322589cb0854f45884b899347e315fc:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AlphaTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Floats:
+    - Vector1_09d20867a42344c59390c829d8729afb: 10
+    - Vector1_186e22a0af464caf8248372a786cc0ab: 0.0025
+    - Vector1_5039796092cf48a397eabfe8ee435719: 0.061
+    - Vector1_7ba11285361e4deeb458fb423e71d3b0: 9.5
+    - Vector1_831f8b8a75dd4c729d0a1c8988ca50a0: 0.45
+    - Vector1_8e839099d77746d5b8a76824407af43f: 1
+    - Vector1_9d5a966951904936b70a9130720d6a73: 4
+    - Vector1_a80be2ccd69b41a19c8bb65f59b59265: 1
+    - Vector1_c489548c4c944112827d46c89af053ee: 1
+    - Vector1_cfd6dc3e64d2439e8fa3b0c3355e4090: 30
+    - Vector1_eb67de6f0a904d0b9d75e59b1ad8202e: 0.75
+    - Vector1_fd05a6452a194b45ae15e41c949720cc: 0.985
+    - Vector1_fd3888f8daa04145b0f0d5ca69e78a5b: 1
+    - _EnableExternalAlpha: 0
+    m_Colors:
+    - Color_3134d286d21743a6a1c02f5d4501d5cc: {r: 0, g: 1, b: 0.95102257, a: 0}
+    - Color_a4c8f9fa24cf4c90a5ad61445ac04190: {r: 0.5603774, g: 0.9474698, b: 1, a: 0}
+    - Color_ef315980a6cd4362914f2b3c90bca5e7: {r: 0, g: 0.35239556, b: 0.8666667, a: 0}
+    - Vector2_0f493d244cd7485f8d56dfe5b0d5e4ee: {r: 0.5, g: 1.5, b: 0, a: 0}
+    - Vector2_9ebaecd4c16d448cbcf323802b80593b: {r: 0.045, g: 0, b: 0, a: 0}
+    - Vector2_c1da8749a03145e48839071308d41efe: {r: 0.05, g: 0, b: 0, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Flip: {r: 1, g: 1, b: 1, a: 1}
+    - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
