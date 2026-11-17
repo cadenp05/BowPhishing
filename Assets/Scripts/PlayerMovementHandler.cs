@@ -24,7 +24,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
     // [SerializeField] private int midairJumps = 0; // may not be used if we decide on having only one jump
 
-    private bool isFacingRight = true;
+    //private bool isFacingRight = true;
 
 
     [Header("Collisions")]
@@ -65,7 +65,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
         // Check if the player is facing the wrong direction relative to their movement direction, 
         // and flip their sprite if so
-        Flip();
+        //Flip();
     }
 
     private void FixedUpdate()
@@ -105,16 +105,16 @@ public class PlayerMovementHandler : MonoBehaviour
         }
     }
 
-    private void Flip()
-    {
+    //private void Flip()
+    //{
         // If the player is facing right and moving left, make them face left, and vice versa
-        if (isFacingRight && horizontal < 0f || !isFacingRight && horizontal > 0) {
-            isFacingRight = !isFacingRight;
-            Vector3 localScale = transform.localScale;
-            localScale.x *= -1;
-            transform.localScale = localScale;
-        }
-    }
+     //   if (isFacingRight && horizontal < 0f || !isFacingRight && horizontal > 0) {
+     //       isFacingRight = !isFacingRight;
+    //        Vector3 localScale = transform.localScale;
+    //        localScale.x *= -1;
+    //        transform.localScale = localScale;
+    //    }
+  //  }
 
     // Draw ground collision radius for debugging
     private void OnDrawGizmosSelected()
