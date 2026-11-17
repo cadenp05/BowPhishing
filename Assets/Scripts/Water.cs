@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Following tutorial from Sasquatch B Studios
+// Loosely following this tutorial from Sasquatch B Studios
 // https://youtu.be/TbGEKpdsmCI?si=wAsl6Sgzy5cBGFtr
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(EdgeCollider2D))]
