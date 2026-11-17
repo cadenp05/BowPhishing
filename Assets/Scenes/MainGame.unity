@@ -492,6 +492,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mainCamera: {fileID: 963194227}
   bowPivot: {fileID: 2019152148}
+  arrowSpawnPoint: {fileID: 1458995632}
+  arrowPrefab: {fileID: 6087119274900660283, guid: b7b1864142488034d8ed262b07590ecc, type: 3}
+  maxChargeTime: 1.5
+  minArrowSpeed: 8
+  maxArrowSpeed: 30
 --- !u!1 &431766948
 GameObject:
   m_ObjectHideFlags: 0
