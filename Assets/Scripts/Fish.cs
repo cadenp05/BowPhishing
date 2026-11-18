@@ -1,19 +1,19 @@
 ﻿using UnityEngine;
 
-// A single fish, run as a three-state machine:
+// A single fish, run as a two-state machine:
 //   Idle     - bobs in the water with gravity off, waiting a random time before jumping
-//   Jumping  - ballistic arc, either crossing to the other side or attacking the sandbar center
-//   Flopping - landed on the sandbar; hops back toward the water it came from
+//   Jumping  - ballistic arc, either crossing to the other side or attacking the dock center
+// Any fish that touches the dock dies and disappears.
 //
 // Setup:
 //   Prefab:  Rigidbody2D (Dynamic), a NON-trigger Collider2D on the same object, this script.
-//   Tags:    water trigger colliders = "Water", sandbar collider = "Ground", player = "Player".
-//   Layers:  create "FishFlopping", then in Project Settings > Physics 2D > Layer Collision
-//            Matrix, untick FishFlopping x Player.
+//   Tags:    water trigger colliders = "Water", dock collider = dockTag (default "Ground"),
+//            player = "Player".
+//   Spawn points must not overlap the dock's collider, or fish die the moment they spawn.
 [RequireComponent(typeof(Rigidbody2D))]
 public class Fish : MonoBehaviour
 {
-    enum State { Idle, Jumping, Flopping }
+    enum State { Idle, Jumping }
 
     [Header("Idle")]
     [SerializeField] float bobAmplitude = 0.15f;
@@ -21,14 +21,11 @@ public class Fish : MonoBehaviour
 
     [Header("Push")]
     // Upward part of the shove relative to sideways. A little lift breaks the player's
-    // contact with the sand, so friction doesn't eat most of the push.
+    // contact with the dock, so friction doesn't eat most of the push.
     [SerializeField] float pushLift = 0.3f;
 
-    [Header("Flopping")]
-    [SerializeField] string floppingLayerName = "FishFlopping";
-    [SerializeField] float flopInterval = 0.4f;
-    [SerializeField] float flopSideSpeed = 2f;
-    [SerializeField] float flopUpSpeed = 3f;
+    [Header("Dock")]
+    [SerializeField] string dockTag = "Ground";
 
     FishData data;
     Transform sandbarCenter;
@@ -39,8 +36,6 @@ public class Fish : MonoBehaviour
     int hp;
     int homeSide;          // water the fish jumped from: -1 = left, +1 = right
     bool hasPushed;
-    int normalLayer;
-    int floppingLayer;
 
     // Called by the spawner instead of Awake/Start so the fish never runs without its data.
     public void Init(FishData d, Transform center)
@@ -54,11 +49,6 @@ public class Fish : MonoBehaviour
         hp = d.health;
         bobPhase = Random.value * Mathf.PI * 2f;   // random offset so fish don't bob in sync
 
-        normalLayer = gameObject.layer;
-        floppingLayer = LayerMask.NameToLayer(floppingLayerName);
-        if (floppingLayer == -1)
-            Debug.LogWarning($"Layer '{floppingLayerName}' doesn't exist. Flopping fish will still hit the player.");
-
         EnterIdle();
     }
 
@@ -67,24 +57,11 @@ public class Fish : MonoBehaviour
     void EnterIdle()
     {
         state = State.Idle;
-        gameObject.layer = normalLayer;
         rb.gravityScale = 0f;   // off so the fish floats; the bob is driven directly in FixedUpdate
         rb.velocity = Vector2.zero;
         rb.angularVelocity = 0f;
         rb.MoveRotation(0f);
         stateTimer = Random.Range(data.idleTimeMin, data.idleTimeMax);
-    }
-
-    void EnterFlop()
-    {
-        state = State.Flopping;
-        // Swapping layers lets the collision matrix ignore the player entirely, so a
-        // flopping fish can't block, push, or get stood on. Simpler and more reliable
-        // than filtering collisions in code.
-        if (floppingLayer != -1) gameObject.layer = floppingLayer;
-        rb.angularVelocity = 0f;
-        rb.MoveRotation(0f);
-        stateTimer = flopInterval;
     }
 
     // ---------- Per-state behavior ----------
@@ -110,23 +87,12 @@ public class Fish : MonoBehaviour
                 if (v.sqrMagnitude > 0.01f)   // skip near zero, where the angle is meaningless and jitters
                     rb.MoveRotation(Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg);
                 break;
-
-            case State.Flopping:
-                rb.MoveRotation(0f);
-                stateTimer -= Time.fixedDeltaTime;
-                if (stateTimer <= 0f)
-                {
-                    // Velocity, not force, so every fish size hops the same regardless of mass.
-                    rb.velocity = new Vector2(homeSide * flopSideSpeed, flopUpSpeed);
-                    stateTimer = flopInterval;
-                }
-                break;
         }
     }
 
     // ---------- Jump ----------
-    //   Cross:  leap over the sandbar into the water on the opposite side
-    //   Attack: leap at the sandbar center (player's starting point)
+    //   Cross:  leap over the dock into the water on the opposite side
+    //   Attack: leap at the dock center (player's starting point)
     // Both solve for the launch velocity that lands exactly on the target, so the arcs
     // are aimed rather than random.
 
@@ -145,7 +111,7 @@ public class Fish : MonoBehaviour
         if (Random.value < data.attackChance)
             target = center;
         else
-            target = new Vector2(2f * center.x - start.x, start.y);   // mirror across the sandbar
+            target = new Vector2(2f * center.x - start.x, start.y);   // mirror across the dock
 
         float apexY = Mathf.Max(start.y, target.y, center.y) + data.jumpApexHeight;
 
@@ -164,12 +130,9 @@ public class Fish : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Water")) return;
-
         // Only catch jumping fish on the way down; on the way up a fish can clip the
         // edge of a water collider while launching and would snap straight back to idle.
-        bool fallingIn = state == State.Jumping && rb.velocity.y < 0f;
-        if (fallingIn || state == State.Flopping)
+        if (other.CompareTag("Water") && state == State.Jumping && rb.velocity.y < 0f)
             EnterIdle();
     }
 
@@ -177,9 +140,14 @@ public class Fish : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D col)
     {
-        // The layer swap already stops flopping fish from touching the player; this guard
-        // also covers idle fish and anything that overlaps during a state change.
-        if (state != State.Jumping) return;
+        // Checked in every state, so the dock kills a fish no matter how it got there.
+        if (col.collider.CompareTag(dockTag))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (state != State.Jumping) return;   // idle fish never push
 
         if (col.collider.CompareTag("Player"))
         {
@@ -191,10 +159,6 @@ public class Fish : MonoBehaviour
             // or already deflected at contact, but homeSide always points at the far water.
             Vector2 dir = new Vector2(-homeSide, pushLift).normalized;
             col.rigidbody.AddForce(dir * data.pushForce, ForceMode2D.Impulse);
-        }
-        else if (col.collider.CompareTag("Ground"))
-        {
-            EnterFlop();
         }
     }
 
