@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 2
   tags:
   - Water
+  - Ground
+  - Fish
   layers:
   - Default
   - TransparentFX
@@ -14,7 +16,7 @@ TagManager:
   - UI
   - WaterInteractions
   - Ground
-  - 
+  - Fish
   - 
   - 
   - 
