@@ -140,7 +140,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
         // Check if the player is facing the wrong direction relative to their movement direction, 
         // and flip their sprite if so
-        Flip();
+        //Flip();
     }
 
     // The player can jump either if they're grounded or have time left for coyote time
