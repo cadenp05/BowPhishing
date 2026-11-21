@@ -31,7 +31,6 @@ public class FishData : ScriptableObject
     public float pushForce = 8f;
 
     [Header("Behavior")]
-    // How long a freshly spawned fish waits underwater (hidden) before its one jump.
     public float idleTimeMin = 1f;
     public float idleTimeMax = 3f;
     // Measured above the sandbar center (not the fish) so cross jumps always clear the sand.
