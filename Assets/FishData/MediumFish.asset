@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0be8a443d734446bbf6dbf9bec52cee, type: 3}
+  m_Name: MediumFish
+  m_EditorClassIdentifier: 
+  fishName: 
+  prefab: {fileID: 4806613456617358802, guid: ddb1cb186a35e8d4f8c654d4274bfa19, type: 3}
+  explosionPrefab: {fileID: 0}
+  spawnWeight: 3
+  size: 1
+  baseGravity: 1
+  mass: 1.5
+  pushForce: 18
+  idleTimeMin: 1
+  idleTimeMax: 3
+  jumpApexHeight: 4.5
+  attackChance: 0
+  health: 1
