@@ -24,7 +24,7 @@ public class Water : MonoBehaviour
     [Range(1f, 50f)] public float MaxForce = 5f;
 
     [Header("Collision")]
-    [SerializeField,  Range(1f, 10f)] private float _playerCollisionRadiusMult = 4.15f;
+    [SerializeField, Range(1f, 10f)] private float _playerCollisionRadiusMult = 4.15f;
 
 
     [Header("Water Mesh")]
@@ -57,7 +57,7 @@ public class Water : MonoBehaviour
     {
         public float velocity, acceleration, pos, targetHeight;
     }
-    
+
     private List<WaterPoint> _waterPoints = new List<WaterPoint>();
 
     private void Start()
@@ -76,7 +76,7 @@ public class Water : MonoBehaviour
 
     private void FixedUpdate()
     {
-        
+
         // Update all of the spring positions except for the top left and top right vertices
         for (int i = 1; i < _waterPoints.Count - 1; i++)
         {
@@ -95,11 +95,11 @@ public class Water : MonoBehaviour
         {
             for (int i = 1; i < _waterPoints.Count - 1; i++)
             {
-                float leftDelta = _spread * (_waterPoints[i].pos - _waterPoints[i-1].pos) * _speedMult * Time.fixedDeltaTime;
-                _waterPoints[i-1].velocity += leftDelta;
+                float leftDelta = _spread * (_waterPoints[i].pos - _waterPoints[i - 1].pos) * _speedMult * Time.fixedDeltaTime;
+                _waterPoints[i - 1].velocity += leftDelta;
 
-                float rightDelta = _spread * (_waterPoints[i].pos - _waterPoints[i+1].pos) * _speedMult * Time.fixedDeltaTime;
-                _waterPoints[i+1].velocity += rightDelta;
+                float rightDelta = _spread * (_waterPoints[i].pos - _waterPoints[i + 1].pos) * _speedMult * Time.fixedDeltaTime;
+                _waterPoints[i + 1].velocity += rightDelta;
             }
         }
 
@@ -110,25 +110,19 @@ public class Water : MonoBehaviour
 
     public void Splash(Collider2D collision, float force)
     {
-        float radius = collision.bounds.extents.x * _playerCollisionRadiusMult;
-        Vector2 center = collision.transform.position;
+        float centerX = collision.bounds.center.x;
+        float halfWidth = Mathf.Max(collision.bounds.extents.x * _playerCollisionRadiusMult, 0.5f);
 
-        // Check for water points within the circle
         for (int i = 0; i < _waterPoints.Count; i++)
         {
-            Vector2 vertexWorldPos = transform.TransformPoint(_vertices[_topVerticesIndex[i]]);
+            float vertexWorldX = transform.TransformPoint(_vertices[_topVerticesIndex[i]]).x;
 
-            if (isPointInsideCircle(vertexWorldPos, center, radius))
+            if (Mathf.Abs(vertexWorldX - centerX) <= halfWidth)
             {
+                // Falloff so the center vertex gets full force and outer vertices get less
                 _waterPoints[i].velocity = force;
             }
         }
-    }
-    
-    private bool isPointInsideCircle(Vector2 point, Vector2 center, float radius)
-    {
-        float distanceSquared = (point - center).sqrMagnitude;
-        return distanceSquared <= radius * radius;
     }
 
     public void ResetEdgeCollider()
@@ -233,7 +227,7 @@ public class Water : MonoBehaviour
 
         _meshFilter.mesh = _mesh;
     }
-    
+
     private void CreateWaterPoints()
     {
         _waterPoints.Clear();
@@ -242,7 +236,7 @@ public class Water : MonoBehaviour
         {
             _waterPoints.Add(new WaterPoint
             {
-                pos = _vertices[_topVerticesIndex[i]].y, 
+                pos = _vertices[_topVerticesIndex[i]].y,
                 targetHeight = _vertices[_topVerticesIndex[i]].y
             }
             );
