@@ -17,7 +17,7 @@ TagManager:
   - WaterInteractions
   - Ground
   - Fish
-  - 
+  - Arrow
   - 
   - 
   - 
@@ -43,6 +43,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Fish
+    uniqueID: 1888716171
     locked: 0
   - name: SortingTexture
     uniqueID: 2600713199

@@ -19,7 +19,7 @@ MonoBehaviour:
   size: 1
   baseGravity: 0.6
   mass: 0.5
-  pushForce: 12
+  pushForce: 100
   idleTimeMin: 1
   idleTimeMax: 3
   jumpApexHeight: 5.5

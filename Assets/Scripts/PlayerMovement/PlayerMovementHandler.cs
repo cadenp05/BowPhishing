@@ -8,7 +8,7 @@ public class PlayerMovementHandler : MonoBehaviour
     [Header("Movement")]
 
     [SerializeField] public float maxSpeed = 8f;
-    [SerializeField] public float groundAcceleration = 1200f;
+    [SerializeField] public float groundAcceleration = 120f;
     [SerializeField] public float groundDeceleration = 160f;
     [SerializeField] public float airAcceleration = 35f;
     [SerializeField] public float airDeceleration = 20f;
@@ -41,7 +41,8 @@ public class PlayerMovementHandler : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
 
 
-    [Header("Animation")]
+    [Header("Animation and visuals")]
+    [SerializeField] private Transform bodyVisuals;
     [SerializeField] public Animator anim;
     public StateMachine stateMachine;
 
@@ -140,7 +141,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
         // Check if the player is facing the wrong direction relative to their movement direction, 
         // and flip their sprite if so
-        //Flip();
+        Flip();
     }
 
     // The player can jump either if they're grounded or have time left for coyote time
@@ -181,12 +182,12 @@ public class PlayerMovementHandler : MonoBehaviour
 
     private void Flip()
     {
-        // If the player is facing right and moving left, make them face left, and vice versa
+        // If the player is facing right and moving left, make the sprite face left, and vice versa
         if (isFacingRight && horizontalDir < 0f || !isFacingRight && horizontalDir > 0f) {
             isFacingRight = !isFacingRight;
-            Vector3 localScale = transform.localScale;
-            localScale.x *= -1;
-            transform.localScale = localScale;
+            Vector3 visualScale = bodyVisuals.localScale;
+            visualScale.x *= -1f;
+            bodyVisuals.localScale = visualScale;
         }
     }
 

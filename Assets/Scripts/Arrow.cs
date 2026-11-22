@@ -5,6 +5,7 @@ using UnityEngine;
 public class Arrow : MonoBehaviour
 {
     [SerializeField] private float lifetime = 8f;
+    [SerializeField] private LayerMask interactionLayers;
 
     private Rigidbody2D rb;
     private bool hasHit = false;
@@ -41,14 +42,18 @@ public class Arrow : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (hasHit)
+        // Check if the collision is within a layer that should do collisions
+        if ((interactionLayers.value & (1 << collision.gameObject.layer)) > 0)
+        {
+            if (hasHit)
             return;
 
-        hasHit = true;
+            hasHit = true;
 
-        // Stop the arrow when it hits something.
-        rb.velocity = Vector2.zero;
-        rb.angularVelocity = 0f;
-        rb.simulated = false;
+            // Stop the arrow when it hits something.
+            rb.velocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.simulated = false;
+        }
     }
 }

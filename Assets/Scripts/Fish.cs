@@ -189,6 +189,13 @@ public class Fish : MonoBehaviour
         // Only a jumping fish pushes, and switching to Falling right after means one push per jump.
         if (state != State.Jumping || !col.collider.CompareTag("Player")) return;
 
+        PlayerMovementHandler player = col.collider.GetComponentInParent<PlayerMovementHandler>();
+        if (player != null)
+        {
+            Vector2 dir = new Vector2(-homeSide, pushLift).normalized;
+            player.ApplyKnockback(dir * data.pushForce);
+        }
+
         if (col.rigidbody != null)
         {
             // Based on homeSide rather than current velocity: velocity can be near zero

@@ -144,3 +144,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 8
+  interactionLayers:
+    serializedVersion: 2
+    m_Bits: 448
