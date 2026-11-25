@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -54,6 +53,12 @@ public class Arrow : MonoBehaviour
             rb.velocity = Vector2.zero;
             rb.angularVelocity = 0f;
             rb.simulated = false;
+            
+            // Destroy the arrow if it hits a fish so it doesn't float in the air
+            if (collision.gameObject.CompareTag("Fish"))
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }
