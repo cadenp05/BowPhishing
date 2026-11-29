@@ -19,6 +19,11 @@ public class BowController : MonoBehaviour
     [SerializeField] private Transform handTransform;
     [SerializeField] private float handMaxPullDistance = 0.4f;
 
+    [Header("Trajectory Preview")]
+    [SerializeField] private LineRenderer trajectoryLine;
+    [SerializeField] private int trajectoryPoints = 24;
+    [SerializeField] private float timeStep = 0.04f;
+
     [Header("Charging")]
     [SerializeField] private float maxChargeTime = 1.5f;
     [SerializeField] private float minArrowSpeed = 8f;
@@ -49,6 +54,7 @@ public class BowController : MonoBehaviour
 
         SetupString();
         UpdateDrawVisuals(0f);
+        ClearTrajectory();
     }
 
     private void SetupString()
@@ -98,13 +104,16 @@ public class BowController : MonoBehaviour
             isCharging = true;
             currentChargeTime = 0f;
             SpawnDrawnArrow();
+            UpdateTrajectory(0f);
         }
 
         if (isCharging && Input.GetMouseButton(0))
         {
             currentChargeTime = Mathf.Min(currentChargeTime + Time.deltaTime, maxChargeTime);
-            UpdateDrawVisuals(GetChargePercent());
+            float chargePercent = GetChargePercent();
+            UpdateDrawVisuals(chargePercent);
             SyncDrawnArrow();
+            UpdateTrajectory(chargePercent);
         }
 
         if (isCharging && Input.GetMouseButtonUp(0))
@@ -117,6 +126,7 @@ public class BowController : MonoBehaviour
             nextAllowedShotTime = Time.time + shotCooldown;
 
             ResetDrawVisuals();
+            ClearTrajectory();
         }
     }
 
@@ -157,7 +167,57 @@ public class BowController : MonoBehaviour
         drawnArrow.transform.position = arrowSpawnPoint.position;
         drawnArrow.transform.rotation = bowPivot.rotation;
     }
+    private float GetArrowGravityScale()
+    {
+        if (arrowPrefab == null)
+            return 1f;
 
+        Rigidbody2D prefabRb = arrowPrefab.GetComponent<Rigidbody2D>();
+        return prefabRb != null ? prefabRb.gravityScale : 1f;
+    }
+
+    private void UpdateTrajectory(float chargePercent)
+    {
+        if (trajectoryLine == null || arrowSpawnPoint == null)
+            return;
+
+        trajectoryLine.enabled = true;
+        trajectoryLine.useWorldSpace = true;
+
+        float arrowSpeed = Mathf.Lerp(minArrowSpeed, maxArrowSpeed, chargePercent);
+        Vector2 startPos = arrowSpawnPoint.position;
+        Vector2 initialVelocity = aimDirection.normalized * arrowSpeed;
+        Vector2 gravity = Physics2D.gravity * GetArrowGravityScale();
+
+        int count = Mathf.Max(2, trajectoryPoints);
+        trajectoryLine.positionCount = count;
+
+        float totalLength = 0f;
+        Vector3 prevPos = startPos;
+
+        float zPos = arrowSpawnPoint.position.z;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i * timeStep;
+            Vector2 pos2D = startPos + initialVelocity * t + 0.5f * gravity * (t * t);
+            Vector3 pos3D = new Vector3(pos2D.x, pos2D.y, zPos);
+            trajectoryLine.SetPosition(i, pos3D);
+
+            if (i > 0)
+                totalLength += Vector3.Distance(prevPos, pos3D);
+
+            prevPos = pos3D;
+        }
+    }
+
+private void ClearTrajectory()
+{
+    if (trajectoryLine == null)
+        return;
+
+    trajectoryLine.positionCount = 0;
+    trajectoryLine.enabled = false;
+}
     private void ReleaseDrawnArrow(float chargePercent)
     {
         if (drawnArrow == null)
