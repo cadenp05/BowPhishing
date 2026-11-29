@@ -18,7 +18,7 @@ MonoBehaviour:
   pointValue: 1000
   spawnWeight: 1
   size: 0.5
-  baseGravity: 0.6
+  baseGravity: 1
   mass: 0.5
   pushForce: 100
   idleTimeMin: 1

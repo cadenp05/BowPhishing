@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class BowController : MonoBehaviour
@@ -11,6 +10,15 @@ public class BowController : MonoBehaviour
     [Header("Arrow")]
     [SerializeField] private Arrow arrowPrefab;
 
+    [Header("Draw Visuals")]
+    [SerializeField] private LineRenderer bowString;
+    [SerializeField] private Vector3 stringTopTipLocal = new Vector3(0.068f, 2.5f, 0f);
+    [SerializeField] private Vector3 stringCenterRestLocal = new Vector3(0.068f, 0f, 0f);
+    [SerializeField] private Vector3 stringBottomTipLocal = new Vector3(0.068f, -2.5f, 0f);
+    [SerializeField] private float stringMaxPullDistance = 0.8f;
+    [SerializeField] private Transform handTransform;
+    [SerializeField] private float handMaxPullDistance = 0.4f;
+
     [Header("Charging")]
     [SerializeField] private float maxChargeTime = 1.5f;
     [SerializeField] private float minArrowSpeed = 8f;
@@ -20,15 +28,39 @@ public class BowController : MonoBehaviour
     [SerializeField] private float shotCooldown = 0.5f;
 
     private float nextAllowedShotTime = 0f;
-
     private float currentChargeTime = 0f;
     private bool isCharging = false;
     private Vector2 aimDirection = Vector2.right;
+
+    private Vector3 handRestLocalPos;
+    private Vector3 arrowSpawnRestLocalPos;
+    private Arrow drawnArrow;
 
     private void Awake()
     {
         if (mainCamera == null)
             mainCamera = Camera.main;
+
+        if (handTransform != null)
+            handRestLocalPos = handTransform.localPosition;
+
+        if (arrowSpawnPoint != null)
+            arrowSpawnRestLocalPos = arrowSpawnPoint.localPosition;
+
+        SetupString();
+        UpdateDrawVisuals(0f);
+    }
+
+    private void SetupString()
+    {
+        if (bowString == null)
+            return;
+
+        bowString.useWorldSpace = false;
+        bowString.positionCount = 3;
+        bowString.SetPosition(0, stringTopTipLocal);
+        bowString.SetPosition(1, stringCenterRestLocal);
+        bowString.SetPosition(2, stringBottomTipLocal);
     }
 
     private void Update()
@@ -42,7 +74,6 @@ public class BowController : MonoBehaviour
         if (mainCamera == null || bowPivot == null)
             return;
 
-        // Get mouse position on the XY gameplay plane.
         Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
         Plane plane = new Plane(Vector3.forward, bowPivot.position);
 
@@ -50,98 +81,167 @@ public class BowController : MonoBehaviour
             return;
 
         Vector3 mouseWorld = ray.GetPoint(distance);
-
         Vector2 direction = mouseWorld - bowPivot.position;
 
         if (direction.sqrMagnitude < 0.001f)
             return;
 
         aimDirection = direction.normalized;
-
-        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x)
-                      * Mathf.Rad2Deg;
-
+        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         bowPivot.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
-
     private void HandleCharging()
     {
-        // Start charging only when the cooldown has finished.
-        if (Input.GetMouseButtonDown(0) &&
-            Time.time >= nextAllowedShotTime)
+        if (Input.GetMouseButtonDown(0) && Time.time >= nextAllowedShotTime)
         {
             isCharging = true;
             currentChargeTime = 0f;
+            SpawnDrawnArrow();
         }
 
-        // Continue charging while holding left-click.
         if (isCharging && Input.GetMouseButton(0))
         {
-            currentChargeTime += Time.deltaTime;
-
-            currentChargeTime = Mathf.Min(
-                currentChargeTime,
-                maxChargeTime
-            );
+            currentChargeTime = Mathf.Min(currentChargeTime + Time.deltaTime, maxChargeTime);
+            UpdateDrawVisuals(GetChargePercent());
+            SyncDrawnArrow();
         }
 
-        // Release the arrow and begin the cooldown.
         if (isCharging && Input.GetMouseButtonUp(0))
         {
-            FireArrow();
+            float chargePercent = GetChargePercent();
+            ReleaseDrawnArrow(chargePercent);
 
             isCharging = false;
             currentChargeTime = 0f;
-
             nextAllowedShotTime = Time.time + shotCooldown;
+
+            ResetDrawVisuals();
         }
     }
 
+    private float GetChargePercent()
+    {
+        return Mathf.Clamp01(currentChargeTime / Mathf.Max(maxChargeTime, 0.01f));
+    }
 
-    private void FireArrow()
+    private void SpawnDrawnArrow()
     {
         if (arrowPrefab == null || arrowSpawnPoint == null)
             return;
 
-        float chargePercent = Mathf.Clamp01(
-            currentChargeTime / Mathf.Max(maxChargeTime, 0.01f)
-        );
+        if (drawnArrow != null)
+            Destroy(drawnArrow.gameObject);
 
-        float arrowSpeed = Mathf.Lerp(
-            minArrowSpeed,
-            maxArrowSpeed,
-            chargePercent
-        );
+        arrowSpawnPoint.localPosition = arrowSpawnRestLocalPos;
+        drawnArrow = Instantiate(arrowPrefab, arrowSpawnPoint.position, bowPivot.rotation);
 
-        Arrow arrow = Instantiate(
-            arrowPrefab,
-            arrowSpawnPoint.position,
-            bowPivot.rotation
-        );
+        // Prevent arrow physics/collisions from interfering while nocked in hand.
+        Rigidbody2D arrowRb = drawnArrow.GetComponent<Rigidbody2D>();
+        if (arrowRb != null)
+        {
+            arrowRb.velocity = Vector2.zero;
+            arrowRb.angularVelocity = 0f;
+            arrowRb.simulated = false;
+        }
 
+        SetArrowCollidersEnabled(drawnArrow, false);
+        SyncDrawnArrow();
+    }
 
-        Collider2D[] playerColliders =
-        GetComponentsInChildren<Collider2D>();
+    private void SyncDrawnArrow()
+    {
+        if (drawnArrow == null || arrowSpawnPoint == null)
+            return;
 
-        Collider2D[] arrowColliders =
-            arrow.GetComponentsInChildren<Collider2D>();
+        drawnArrow.transform.position = arrowSpawnPoint.position;
+        drawnArrow.transform.rotation = bowPivot.rotation;
+    }
+
+    private void ReleaseDrawnArrow(float chargePercent)
+    {
+        if (drawnArrow == null)
+        {
+            FireFallbackArrow(chargePercent);
+            return;
+        }
+
+        float arrowSpeed = Mathf.Lerp(minArrowSpeed, maxArrowSpeed, chargePercent);
+
+        Rigidbody2D arrowRb = drawnArrow.GetComponent<Rigidbody2D>();
+        if (arrowRb != null)
+        {
+            arrowRb.simulated = true;
+        }
+
+        SetArrowCollidersEnabled(drawnArrow, true);
+        IgnorePlayerCollisions(drawnArrow);
+
+        drawnArrow.Launch(aimDirection, arrowSpeed);
+        drawnArrow = null;
+
+        Debug.Log($"Arrow fired! Charge: {chargePercent:P0}, Speed: {arrowSpeed:F1}");
+    }
+
+    private void FireFallbackArrow(float chargePercent)
+    {
+        if (arrowPrefab == null || arrowSpawnPoint == null)
+            return;
+
+        float arrowSpeed = Mathf.Lerp(minArrowSpeed, maxArrowSpeed, chargePercent);
+        Arrow arrow = Instantiate(arrowPrefab, arrowSpawnPoint.position, bowPivot.rotation);
+        IgnorePlayerCollisions(arrow);
+        arrow.Launch(aimDirection, arrowSpeed);
+    }
+
+    private void SetArrowCollidersEnabled(Arrow arrow, bool enabled)
+    {
+        Collider2D[] arrowColliders = arrow.GetComponentsInChildren<Collider2D>();
+        foreach (Collider2D col in arrowColliders)
+        {
+            col.enabled = enabled;
+        }
+    }
+
+    private void IgnorePlayerCollisions(Arrow arrow)
+    {
+        Collider2D[] playerColliders = GetComponentsInChildren<Collider2D>();
+        Collider2D[] arrowColliders = arrow.GetComponentsInChildren<Collider2D>();
 
         foreach (Collider2D arrowCollider in arrowColliders)
         {
             foreach (Collider2D playerCollider in playerColliders)
             {
-                Physics2D.IgnoreCollision(
-                    arrowCollider,
-                    playerCollider
-                );
+                Physics2D.IgnoreCollision(arrowCollider, playerCollider);
             }
         }
+    }
 
-        arrow.Launch(aimDirection, arrowSpeed);
+    private void UpdateDrawVisuals(float chargePercent)
+    {
+        Vector3 stringOffset = Vector3.left * (stringMaxPullDistance * chargePercent);
+        Vector3 handOffset = Vector3.left * (handMaxPullDistance * chargePercent);
 
-        Debug.Log(
-            $"Arrow fired! Charge: {chargePercent:P0}, Speed: {arrowSpeed:F1}"
-        );
+        if (bowString != null && bowString.positionCount >= 3)
+        {
+            bowString.SetPosition(0, stringTopTipLocal);
+            bowString.SetPosition(1, stringCenterRestLocal + stringOffset);
+            bowString.SetPosition(2, stringBottomTipLocal);
+        }
+
+        if (handTransform != null)
+        {
+            handTransform.localPosition = handRestLocalPos + handOffset;
+        }
+
+        if (arrowSpawnPoint != null)
+        {
+            arrowSpawnPoint.localPosition = arrowSpawnRestLocalPos + handOffset;
+        }
+    }
+
+    private void ResetDrawVisuals()
+    {
+        UpdateDrawVisuals(0f);
     }
 }
