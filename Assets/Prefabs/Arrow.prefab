@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 7722818237966139521}
   m_Layer: 9
   m_Name: Arrow
-  m_TagString: Untagged
+  m_TagString: Arrow
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -68,7 +68,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.112957716, y: 0.17473167}
+  m_Offset: {x: 2.1289008, y: 0.15289423}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -79,7 +79,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 4.7994905, y: 0.7987951}
+  m_Size: {x: 0.76760435, y: 0.8948807}
   m_EdgeRadius: 0
 --- !u!114 &6087119274900660283
 MonoBehaviour:
@@ -93,6 +93,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d03c88dc93f33794baa76d66d8f80aad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  scoreCounter: {fileID: 0}
   lifetime: 8
   interactionLayers:
     serializedVersion: 2

@@ -12,6 +12,10 @@ public class FishData : ScriptableObject
     public GameObject prefab;              // needs Fish, Rigidbody2D, and a non-trigger Collider2D
     public GameObject explosionPrefab;
 
+    [Header("Scoring")]
+    // Point value for the type of fish
+    public int pointValue = 200;
+
     [Header("Spawning")]
     // Relative weight, not a percentage: 6/3/1 gives 60/30/10%. A fourth fish
     // can be added later without rebalancing the others to sum to 100.

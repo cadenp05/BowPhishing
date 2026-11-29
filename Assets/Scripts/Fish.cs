@@ -186,6 +186,11 @@ public class Fish : MonoBehaviour
             return;
         }
 
+        if (col.gameObject.CompareTag("Arrow"))
+        {
+            Destroy(gameObject);
+        }
+        
         // Only a jumping fish pushes, and switching to Falling right after means one push per jump.
         if (state != State.Jumping || !col.collider.CompareTag("Player")) return;
 
@@ -216,7 +221,9 @@ public class Fish : MonoBehaviour
         if (hp > 0) return;
 
         if (data.explosionPrefab != null)
+        {
             Instantiate(data.explosionPrefab, transform.position, Quaternion.identity);
+        }
         Destroy(gameObject);
     }
 }

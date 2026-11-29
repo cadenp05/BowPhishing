@@ -15,6 +15,7 @@ MonoBehaviour:
   fishName: 
   prefab: {fileID: 4806613456617358802, guid: cc0ff60d1a9c49c418aafccbf2dd0058, type: 3}
   explosionPrefab: {fileID: 0}
+  pointValue: 250
   spawnWeight: 6
   size: 1
   baseGravity: 1.6

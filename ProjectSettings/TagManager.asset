@@ -7,6 +7,10 @@ TagManager:
   - Water
   - Ground
   - Fish
+  - Arrow
+  - LargeFish
+  - MedFish
+  - SmallFish
   layers:
   - Default
   - TransparentFX
