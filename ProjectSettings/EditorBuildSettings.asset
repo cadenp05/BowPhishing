@@ -8,4 +8,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MainGame.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
+    path: Assets/Scenes/OverScreen.unity
+    guid: ad86756b5829d0b4a9d3ba5533e396d7
+  - enabled: 1
+    path: Assets/Scenes/StartScreen.unity
+    guid: 549f4547fbd255141ab2f710b902b024
   m_configObjects: {}
