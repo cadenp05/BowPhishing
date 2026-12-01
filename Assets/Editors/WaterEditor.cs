@@ -7,23 +7,24 @@ using UnityEngine.UIElements;
 using UnityEditor.UIElements;
 
 
-// This editor isn't strictly necessary, but it's helpful
+// The editor isn't strictly necessary, but it's helpful
 
 [CustomEditor(typeof(Water))]
 
 public class WaterEditor : Editor
 {
-    private Water _water;
+    private Water water;
 
     private void OnEnable()
     {
-        _water = (Water)target;
+        water = (Water)target;
     }
 
     public override VisualElement CreateInspectorGUI()
     {
         VisualElement root = new VisualElement();
 
+        // Iterate through the inspector elements so the normal ones still show up
         SerializedProperty iterator = serializedObject.GetIterator();
 
         if (iterator.NextVisible(true))
@@ -35,7 +36,7 @@ public class WaterEditor : Editor
             } while (iterator.NextVisible(false));
         }
 
-        // Make values  update and track undo/redo 
+        // Make values update and track undo/redo 
         root.Bind(serializedObject);
 
         // Button layout for water
@@ -44,14 +45,14 @@ public class WaterEditor : Editor
         root.Add(new VisualElement { style = { height = 10 } });
 
         // "Generate Mesh" Button
-        Button generateMeshButton = new Button(() => _water.GenerateMesh())
+        Button generateMeshButton = new Button(() => water.GenerateMesh())
         {
             text = "Generate Mesh"
         };
         root.Add(generateMeshButton);
 
         // "Place Edge Collider" Button
-        Button placeEdgeColliderButton = new Button(() => _water.ResetEdgeCollider())
+        Button placeEdgeColliderButton = new Button(() => water.ResetEdgeCollider())
         {
             text = "Place Edge Collider"
         };
@@ -69,9 +70,9 @@ public class WaterEditor : Editor
     private void OnSceneGUI()
     {
         // Draw the wireframe box
-        Handles.color = _water.GizmoColor;
-        Vector3 center = _water.transform.position;
-        Vector3 size = new Vector3(_water.Width, _water.Height, 0.1f);
+        Handles.color = water.GizmoColor;
+        Vector3 center = water.transform.position;
+        Vector3 size = new Vector3(water.width, water.height, 0.1f);
         Handles.DrawWireCube(center, size);
 
         // Handles for width and height
@@ -80,10 +81,10 @@ public class WaterEditor : Editor
 
         // Corner handles
         Vector3[] corners = new Vector3[4];
-        corners[0] = center + new Vector3(-_water.Width / 2, -_water.Height / 2, 0); // Bottom left
-        corners[1] = center + new Vector3(_water.Width / 2, -_water.Height / 2, 0); // Bottom right
-        corners[2] = center + new Vector3(-_water.Width / 2, _water.Height / 2, 0); // Top left
-        corners[3] = center + new Vector3(_water.Width / 2, _water.Height / 2, 0); // Top right
+        corners[0] = center + new Vector3(-water.width / 2, -water.height / 2, 0); // Bottom left
+        corners[1] = center + new Vector3(water.width / 2, -water.height / 2, 0); // Bottom right
+        corners[2] = center + new Vector3(-water.width / 2, water.height / 2, 0); // Top left
+        corners[3] = center + new Vector3(water.width / 2, water.height / 2, 0); // Top right
 
         EditorGUI.BeginChangeCheck();
 
@@ -94,40 +95,40 @@ public class WaterEditor : Editor
 
         if (EditorGUI.EndChangeCheck())
         {
-            Undo.RecordObject(_water, "Resize Water"); // Allows Ctrl+Z to work
+            Undo.RecordObject(water, "Resize Water"); // Allows Ctrl+Z to work
 
             // Bottom Left
             if (newBottomLeft != corners[0])
             {
-                ChangeDimensions(ref _water.Width, ref _water.Height, corners[1].x - newBottomLeft.x, corners[3].y - newBottomLeft.y);
-                _water.transform.position += new Vector3((newBottomLeft.x - corners[0].x) / 2, (newBottomLeft.y - corners[0].y) / 2, 0);
+                ChangeDimensions(ref water.width, ref water.height, corners[1].x - newBottomLeft.x, corners[3].y - newBottomLeft.y);
+                water.transform.position += new Vector3((newBottomLeft.x - corners[0].x) / 2, (newBottomLeft.y - corners[0].y) / 2, 0);
             }
 
             // Bottom Right
             if (newBottomRight != corners[1])
             {
-                ChangeDimensions(ref _water.Width, ref _water.Height, newBottomRight.x - corners[0].x, corners[3].y - newBottomRight.y);
-                _water.transform.position += new Vector3((newBottomRight.x - corners[1].x) / 2, (newBottomRight.y - corners[1].y) / 2, 0);
+                ChangeDimensions(ref water.width, ref water.height, newBottomRight.x - corners[0].x, corners[3].y - newBottomRight.y);
+                water.transform.position += new Vector3((newBottomRight.x - corners[1].x) / 2, (newBottomRight.y - corners[1].y) / 2, 0);
             }
 
             // Top Left
             if (newTopLeft != corners[2])
             {
-                ChangeDimensions(ref _water.Width, ref _water.Height, corners[3].x - newTopLeft.x, newTopLeft.y - corners[0].y);
-                _water.transform.position += new Vector3((newTopLeft.x - corners[2].x) / 2, (newTopLeft.y - corners[2].y) / 2, 0);
+                ChangeDimensions(ref water.width, ref water.height, corners[3].x - newTopLeft.x, newTopLeft.y - corners[0].y);
+                water.transform.position += new Vector3((newTopLeft.x - corners[2].x) / 2, (newTopLeft.y - corners[2].y) / 2, 0);
             }
 
             // Top Right
             if (newTopRight != corners[3])
             {
-                ChangeDimensions(ref _water.Width, ref _water.Height, newTopRight.x - corners[2].x, newTopRight.y - corners[1].y);
-                _water.transform.position += new Vector3((newTopRight.x - corners[3].x) / 2, (newTopRight.y - corners[3].y) / 2, 0);
+                ChangeDimensions(ref water.width, ref water.height, newTopRight.x - corners[2].x, newTopRight.y - corners[1].y);
+                water.transform.position += new Vector3((newTopRight.x - corners[3].x) / 2, (newTopRight.y - corners[3].y) / 2, 0);
             }
 
             // Regenerate the mesh if one of the 4 handles was dragged
-            _water.GenerateMesh();
+            water.GenerateMesh();
 
-            EditorUtility.SetDirty(_water); // Tells Unity to save the change
+            EditorUtility.SetDirty(water); // Tells Unity to save the change
         }
         
         Repaint();

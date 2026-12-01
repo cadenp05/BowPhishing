@@ -12,29 +12,29 @@ public class Water : MonoBehaviour
 {
 
     [Header("Spring")]
-    [SerializeField] private float _springConstant = 1.4f;
-    [SerializeField] private float _damping = 1.1f;
-    [SerializeField] private float _spread = 6.5f;
-    [SerializeField, Range(1, 10)] private int _wavePropagationIterations = 8;
-    [SerializeField, Range(0f, 20f)] private float _speedMult = 5.5f;
+    [SerializeField] private float springConstant = 1.4f;
+    [SerializeField] private float damping = 1.1f;
+    [SerializeField] private float spread = 6.5f;
+    [SerializeField, Range(1, 10)] private int waveIterations = 8;
+    [SerializeField, Range(0f, 20f)] private float speedMultiplier = 5.5f;
 
 
     [Header("Force")]
-    public float ForceMultiplier = 0.2f;
-    [Range(1f, 50f)] public float MaxForce = 5f;
+    public float forceMultiplier = 0.2f;
+    [Range(1f, 50f)] public float maxForce = 5f;
 
     [Header("Collision")]
-    [SerializeField, Range(1f, 10f)] private float _playerCollisionRadiusMult = 4.15f;
+    [SerializeField, Range(1f, 10f)] private float playerCollisionRadiusMult = 4.15f;
 
 
     [Header("Water Mesh")]
 
-    // How many horizontal vertices make up the top and bottom rows of the water mesh (basically the resolution)
-    [Range(2, 500)] public int NumXVertices = 70;
+    // How many horizontal vertices make up the top and bottom rows of the water mesh (basically, the resolution)
+    [Range(2, 500)] public int numXVertices = 70;
     // Width of the water
-    public float Width = 10f;
+    public float width = 10f;
     // Height of the water
-    public float Height = 4f;
+    public float height = 4f;
 
     public Material WaterMaterial;
 
@@ -44,25 +44,25 @@ public class Water : MonoBehaviour
     [Header("Gizmo")]
     public Color GizmoColor = Color.white;
 
-    private Mesh _mesh;
-    private MeshRenderer _meshRenderer;
-    private MeshFilter _meshFilter;
+    private Mesh mesh;
+    private MeshRenderer meshRenderer;
+    private MeshFilter meshFilter;
 
-    private Vector3[] _vertices;
-    private int[] _topVerticesIndex;
+    private Vector3[] vertices;
+    private int[] topVerticesIndex;
 
-    private EdgeCollider2D _coll;
+    private EdgeCollider2D coll;
 
     private class WaterPoint
     {
         public float velocity, acceleration, pos, targetHeight;
     }
 
-    private List<WaterPoint> _waterPoints = new List<WaterPoint>();
+    private List<WaterPoint> waterPoints = new List<WaterPoint>();
 
     private void Start()
     {
-        _coll = GetComponent<EdgeCollider2D>();
+        coll = GetComponent<EdgeCollider2D>();
 
         GenerateMesh();
         CreateWaterPoints();
@@ -70,119 +70,118 @@ public class Water : MonoBehaviour
 
     private void Reset()
     {
-        _coll = GetComponent<EdgeCollider2D>();
-        _coll.isTrigger = true;
+        coll = GetComponent<EdgeCollider2D>();
+        coll.isTrigger = true;
     }
 
     private void FixedUpdate()
     {
-
         // Update all of the spring positions except for the top left and top right vertices
-        for (int i = 1; i < _waterPoints.Count - 1; i++)
+        for (int i = 1; i < waterPoints.Count - 1; i++)
         {
-            WaterPoint point = _waterPoints[i];
+            WaterPoint point = waterPoints[i];
 
             float x = point.pos - point.targetHeight;
-            float acceleration = -_springConstant * x - _damping * point.velocity;
-            point.pos += point.velocity * _speedMult * Time.fixedDeltaTime;
+            float acceleration = -springConstant * x - damping * point.velocity;
+            point.pos += point.velocity * speedMultiplier * Time.fixedDeltaTime;
 
-            _vertices[_topVerticesIndex[i]].y = point.pos;
-            point.velocity += acceleration * _speedMult * Time.fixedDeltaTime;
+            vertices[topVerticesIndex[i]].y = point.pos;
+            point.velocity += acceleration * speedMultiplier * Time.fixedDeltaTime;
         }
 
-        // Wave propagation
-        for (int j = 0; j < _wavePropagationIterations; j++)
+        // Waves
+        for (int j = 0; j < waveIterations; j++)
         {
-            for (int i = 1; i < _waterPoints.Count - 1; i++)
+            for (int i = 1; i < waterPoints.Count - 1; i++)
             {
-                float leftDelta = _spread * (_waterPoints[i].pos - _waterPoints[i - 1].pos) * _speedMult * Time.fixedDeltaTime;
-                _waterPoints[i - 1].velocity += leftDelta;
+                float leftDelta = spread * (waterPoints[i].pos - waterPoints[i - 1].pos) * speedMultiplier * Time.fixedDeltaTime;
+                waterPoints[i - 1].velocity += leftDelta;
 
-                float rightDelta = _spread * (_waterPoints[i].pos - _waterPoints[i + 1].pos) * _speedMult * Time.fixedDeltaTime;
-                _waterPoints[i + 1].velocity += rightDelta;
+                float rightDelta = spread * (waterPoints[i].pos - waterPoints[i + 1].pos) * speedMultiplier * Time.fixedDeltaTime;
+                waterPoints[i + 1].velocity += rightDelta;
             }
         }
 
         // Update the mesh
-        _mesh.vertices = _vertices;
-        _mesh.RecalculateBounds();
+        mesh.vertices = vertices;
+        mesh.RecalculateBounds();
     }
 
     public void Splash(Collider2D collision, float force)
     {
         float centerX = collision.bounds.center.x;
-        float halfWidth = Mathf.Max(collision.bounds.extents.x * _playerCollisionRadiusMult, 0.5f);
+        float halfWidth = Mathf.Max(collision.bounds.extents.x * playerCollisionRadiusMult, 0.5f);
 
-        for (int i = 0; i < _waterPoints.Count; i++)
+        for (int i = 0; i < waterPoints.Count; i++)
         {
-            float vertexWorldX = transform.TransformPoint(_vertices[_topVerticesIndex[i]]).x;
+            float vertexWorldX = transform.TransformPoint(vertices[topVerticesIndex[i]]).x;
 
             if (Mathf.Abs(vertexWorldX - centerX) <= halfWidth)
             {
                 // Falloff so the center vertex gets full force and outer vertices get less
-                _waterPoints[i].velocity = force;
+                waterPoints[i].velocity = force;
             }
         }
     }
 
     public void ResetEdgeCollider()
     {
-        _coll = GetComponent<EdgeCollider2D>();
+        coll = GetComponent<EdgeCollider2D>();
 
         Vector2[] newPoints = new Vector2[2];
 
-        Vector2 firstPoint = new Vector2(_vertices[_topVerticesIndex[0]].x, _vertices[_topVerticesIndex[0]].y);
+        Vector2 firstPoint = new Vector2(vertices[topVerticesIndex[0]].x, vertices[topVerticesIndex[0]].y);
         newPoints[0] = firstPoint;
 
-        Vector2 secondPoint = new Vector2(_vertices[_topVerticesIndex[_topVerticesIndex.Length - 1]].x, _vertices[_topVerticesIndex[_topVerticesIndex.Length - 1]].y);
+        Vector2 secondPoint = new Vector2(vertices[topVerticesIndex[topVerticesIndex.Length - 1]].x, vertices[topVerticesIndex[topVerticesIndex.Length - 1]].y);
         newPoints[1] = secondPoint;
 
-        _coll.offset = Vector2.zero;
-        _coll.points = newPoints;
+        coll.offset = Vector2.zero;
+        coll.points = newPoints;
     }
 
     public void GenerateMesh()
     {
-        _mesh = new Mesh();
+        mesh = new Mesh();
 
-        _mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
 
         // Add the vertices
-        _vertices = new Vector3[NumXVertices * NUM_Y_VERTICES];
+        vertices = new Vector3[numXVertices * NUM_Y_VERTICES];
 
-        _topVerticesIndex = new int[NumXVertices]; // store the surface points so they can be displaced easily
+        topVerticesIndex = new int[numXVertices]; // store the surface points so they can be displaced easily
 
         for (int y = 0; y < NUM_Y_VERTICES; y++)
         {
-            for (int x = 0; x < NumXVertices; x++)
+            for (int x = 0; x < numXVertices; x++)
             {
                 // Normalize the horizontal index, scale it by the width, and center it at x = 0
-                float xPos = (x / (float)(NumXVertices - 1)) * Width - Width / 2;
+                float xPos = (x / (float)(numXVertices - 1)) * width - width / 2;
                 // Same with the y
-                float yPos = (y / (float)(NUM_Y_VERTICES - 1)) * Height - Height / 2;
+                float yPos = (y / (float)(NUM_Y_VERTICES - 1)) * height - height / 2;
 
 
-                _vertices[y * NumXVertices + x] = new Vector3(xPos, yPos, 0f);
+                vertices[y * numXVertices + x] = new Vector3(xPos, yPos, 0f);
 
                 // If the vertex is a top vertex, record it
                 if (y == NUM_Y_VERTICES - 1)
                 {
-                    _topVerticesIndex[x] = y * NumXVertices + x;
+                    topVerticesIndex[x] = y * numXVertices + x;
                 }
             }
         }
 
         // Use the vertices to make triangles
-        int[] triangles = new int[(NumXVertices - 1) * (NUM_Y_VERTICES - 1) * 6];
+        int[] triangles = new int[(numXVertices - 1) * (NUM_Y_VERTICES - 1) * 6];
         int index = 0;
 
         for (int y = 0; y < NUM_Y_VERTICES - 1; y++)
         {
-            for (int x = 0; x < NumXVertices - 1; x++)
+            for (int x = 0; x < numXVertices - 1; x++)
             {
-                int bottomLeft = y * NumXVertices + x;
+                int bottomLeft = y * numXVertices + x;
                 int bottomRight = bottomLeft + 1;
-                int topLeft = bottomLeft + NumXVertices;
+                int topLeft = bottomLeft + numXVertices;
                 int topRight = topLeft + 1;
 
                 // First triangle
@@ -198,46 +197,47 @@ public class Water : MonoBehaviour
         }
 
         // Assign UVs
-        Vector2[] uvs = new Vector2[_vertices.Length];
-        for (int i = 0; i < _vertices.Length; i++)
+        Vector2[] uvs = new Vector2[vertices.Length];
+        for (int i = 0; i < vertices.Length; i++)
         {
-            uvs[i] = new Vector2((_vertices[i].x + Width / 2f) / Width, (_vertices[i].y + Height / 2f) / Height);
+            // Vertex positions span from -width / 2 to + width / 2 and UV coordinates range from 0 to 1, so they must be normalized
+            uvs[i] = new Vector2((vertices[i].x + width / 2f) / width, (vertices[i].y + height / 2f) / height);
         }
 
-        if (_meshRenderer == null)
+        if (meshRenderer == null)
         {
-            _meshRenderer = GetComponent<MeshRenderer>();
+            meshRenderer = GetComponent<MeshRenderer>();
         }
 
-        if (_meshFilter == null)
+        if (meshFilter == null)
         {
-            _meshFilter = GetComponent<MeshFilter>();
+            meshFilter = GetComponent<MeshFilter>();
         }
 
-        _meshRenderer.material = WaterMaterial;
+        meshRenderer.material = WaterMaterial;
 
-        _mesh.vertices = _vertices;
-        _mesh.triangles = triangles;
-        _mesh.uv = uvs;
+        mesh.vertices = vertices;
+        mesh.triangles = triangles;
+        mesh.uv = uvs;
 
-        _mesh.RecalculateNormals();
-        _mesh.RecalculateTangents();
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents();
 
-        _mesh.RecalculateBounds();
+        mesh.RecalculateBounds();
 
-        _meshFilter.mesh = _mesh;
+        meshFilter.mesh = mesh;
     }
 
     private void CreateWaterPoints()
     {
-        _waterPoints.Clear();
+        waterPoints.Clear();
 
-        for (int i = 0; i < _topVerticesIndex.Length; i++)
+        for (int i = 0; i < topVerticesIndex.Length; i++)
         {
-            _waterPoints.Add(new WaterPoint
+            waterPoints.Add(new WaterPoint
             {
-                pos = _vertices[_topVerticesIndex[i]].y,
-                targetHeight = _vertices[_topVerticesIndex[i]].y
+                pos = vertices[topVerticesIndex[i]].y,
+                targetHeight = vertices[topVerticesIndex[i]].y
             }
             );
         }

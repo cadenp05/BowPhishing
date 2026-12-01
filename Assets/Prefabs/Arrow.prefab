@@ -98,6 +98,7 @@ MonoBehaviour:
   interactionLayers:
     serializedVersion: 2
     m_Bits: 448
+  hitFishSound: {fileID: 8300000, guid: 7b69562ff2cfad04088e2ccef6af6396, type: 3}
 --- !u!212 &7722818237966139521
 SpriteRenderer:
   m_ObjectHideFlags: 0

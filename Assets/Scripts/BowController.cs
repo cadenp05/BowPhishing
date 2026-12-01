@@ -239,8 +239,6 @@ private void ClearTrajectory()
 
         drawnArrow.Launch(aimDirection, arrowSpeed);
         drawnArrow = null;
-
-        Debug.Log($"Arrow fired! Charge: {chargePercent:P0}, Speed: {arrowSpeed:F1}");
     }
 
     private void FireFallbackArrow(float chargePercent)

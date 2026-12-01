@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerMovementHandler : MonoBehaviour
 {
@@ -46,6 +47,9 @@ public class PlayerMovementHandler : MonoBehaviour
     [SerializeField] public Animator anim;
     public StateMachine stateMachine;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip hitSound;
+
     private void Awake()
     {
         stateMachine = new StateMachine();
@@ -79,6 +83,12 @@ public class PlayerMovementHandler : MonoBehaviour
         }
 
         stateMachine.Update();
+
+        // If the player has fallen off of the dock, end the game
+        if (groundCheck.transform.position.y <= -9f)
+        {
+            SceneManager.LoadScene("OverScreen");
+        }
     }
 
     void FixedUpdate()
@@ -165,6 +175,7 @@ public class PlayerMovementHandler : MonoBehaviour
     public void ApplyKnockback(Vector2 knockbackForce)
     {
         rb.AddForce(knockbackForce, ForceMode2D.Impulse);
+        AudioManager.instance.PlaySound(hitSound, groundCheck.gameObject.transform, 0.65f, true);
     }
 
     private void DecrementCounters()

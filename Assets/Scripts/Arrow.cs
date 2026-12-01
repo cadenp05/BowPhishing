@@ -4,10 +4,11 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Arrow : MonoBehaviour
 {
-    public ScoreCounter scoreCounter;
-
     [SerializeField] private float lifetime = 8f;
     [SerializeField] private LayerMask interactionLayers;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip hitFishSound;
 
     private Rigidbody2D rb;
     private bool hasHit = false;
@@ -23,11 +24,6 @@ public class Arrow : MonoBehaviour
 
         // Destroy the arrow after a few seconds.
         Destroy(gameObject, lifetime);
-    }
-
-    private void Start(){
-        GameObject scoreArrow = GameObject.Find("ScoreCounter");
-        scoreCounter = scoreArrow.GetComponent<ScoreCounter>();
     }
 
     private void Update()
@@ -65,23 +61,26 @@ public class Arrow : MonoBehaviour
             // Destroy the arrow if it hits a fish so it doesn't float in the air
             if (collision.gameObject.CompareTag("LargeFish"))
             {
+                ScoreCounter.score += 250;
+                AudioManager.instance.PlaySound(hitFishSound, collision.gameObject.transform, 0.4f, true);
                 Destroy(gameObject);
-                scoreCounter.score += 250;
             }
 
             if (collision.gameObject.CompareTag("MedFish"))
             {
+                ScoreCounter.score += 500;
+                AudioManager.instance.PlaySound(hitFishSound, collision.gameObject.transform, 0.35f, true);
                 Destroy(gameObject);
-                scoreCounter.score += 500;
             }
 
             if (collision.gameObject.CompareTag("SmallFish"))
             {
+                ScoreCounter.score += 1000;
+                AudioManager.instance.PlaySound(hitFishSound, collision.gameObject.transform, 0.3f, true);
                 Destroy(gameObject);
-                scoreCounter.score += 1000;
             }
             
-            HighScore.TRY_SET_HIGH_SCORE(scoreCounter.score);
+            HighScore.TRY_SET_HIGH_SCORE(ScoreCounter.score);
         }
     }
 }
