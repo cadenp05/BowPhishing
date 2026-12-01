@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MediumFish
   m_EditorClassIdentifier: 
   fishName: 
-  prefab: {fileID: 4806613456617358802, guid: 2bd6a09c76081e7499ae45f9ab69386e, type: 3}
+  prefab: {fileID: 4806613456617358802, guid: ddb1cb186a35e8d4f8c654d4274bfa19, type: 3}
   explosionPrefab: {fileID: 0}
   pointValue: 500
   spawnWeight: 3
